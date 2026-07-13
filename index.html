@@ -7,56 +7,85 @@
     <style>
         body { font-family: Arial, sans-serif; background: #121212; color: white; display: flex; flex-direction: column; height: 100vh; margin: 0; }
         .chat-container { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .message { padding: 10px 15px; border-radius: 15px; max-width: 75%; word-wrap: break-word; }
-        .user { background: #007bff; align-self: flex-end; }
-        .bot { background: #333; align-self: flex-start; }
-        .input-area { display: flex; padding: 15px; background: #1e1e1e; gap: 10px; }
-        input { flex: 1; padding: 12px; border: none; border-radius: 20px; background: #2a2a2a; color: white; outline: none; }
-        button { padding: 12px 20px; border: none; border-radius: 20px; background: #007bff; color: white; cursor: pointer; font-weight: bold; }
+        .message { padding: 10px 15px; border-radius: 15px; max-width: 75%; word-wrap: break-word; font-size: 16px; line-height: 1.4; }
+        .user { background: #007bff; align-self: flex-end; color: white; }
+        .bot { background: #333; align-self: flex-start; color: white; }
+        .input-area { display: flex; padding: 15px; background: #1e1e1e; gap: 10px; border-top: 1px solid #333; }
+        input { flex: 1; padding: 12px; border: none; border-radius: 20px; background: #2a2a2a; color: white; outline: none; font-size: 16px; }
+        button { padding: 12px 20px; border: none; border-radius: 20px; background: #007bff; color: white; cursor: pointer; font-weight: bold; font-size: 16px; }
         button:hover { background: #0056b3; }
     </style>
 </head>
 <body>
 
-    <h2 style="text-align: center; padding: 10px; margin: 0; background: #1e1e1e; border-bottom: 1px solid #333;">🤖 Aethel-AI</h2>
+    <h2 style="text-align: center; padding: 15px; margin: 0; background: #1e1e1e; border-bottom: 1px solid #333; letter-spacing: 1px;">🤖 Aethel-AI</h2>
     
     <div class="chat-container" id="chat">
-        <div class="message bot">হ্যালো মাহমুদউল! আমি Aethel-AI। আজ আপনাকে কীভাবে সাহায্য করতে পারি?</div>
+        <div class="message bot">হ্যালো মাহমুদউল! আমি Aethel-AI। আজ আপনাকে কীভাবে সাহায্য করতে পারি? যেকোনো প্রশ্ন নির্দ্বিধায় করুন।</div>
     </div>
 
     <div class="input-area">
-        <input type="text" id="userInput" placeholder="যেকোনো প্রশ্ন এখানে লিখুন...">
+        <input type="text" id="userInput" placeholder="এখানে আপনার প্রশ্নটি লিখুন...">
         <button onclick="sendMessage()">Send</button>
     </div>
 
     <script>
-        function sendMessage() {
+        // এখানে আপনার আসল OpenRouter চাবিটি আমি অলরেডি বসিয়ে দিয়েছি
+        const OPENROUTER_API_KEY = "sk-or-v1-321ddf9ab5638506c2e266345a55c62fcf0eecb1f120d545880dda7f469a51c";
+
+        async function sendMessage() {
             const input = document.getElementById('userInput');
             const chat = document.getElementById('chat');
-            if (!input.value.trim()) return;
+            const messageText = input.value.trim();
+            
+            if (!messageText) return;
 
-            // User Message
+            // User Message display
             const userDiv = document.createElement('div');
             userDiv.className = 'message user';
-            userDiv.innerText = input.value;
+            userDiv.innerText = messageText;
             chat.appendChild(userDiv);
             
-            const userText = input.value;
             input.value = '';
             chat.scrollTop = chat.scrollHeight;
 
-            // Bot Thinking Message
+            // Bot Loading display
             const botDiv = document.createElement('div');
             botDiv.className = 'message bot';
-            botDiv.innerText = 'ভাবছি...';
+            botDiv.innerText = 'Aethel-AI ভাবছে...';
             chat.appendChild(botDiv);
             chat.scrollTop = chat.scrollHeight;
 
-            setTimeout(() => {
-                botDiv.innerText = "আপনার প্রশ্নের উত্তর খোঁজা হচ্ছে। (পরের ধাপে আপনার এপিআই কি যুক্ত হলে এটি সরাসরি উত্তর দেওয়া শুরু করবে!)";
-                chat.scrollTop = chat.scrollHeight;
-            }, 1000);
+            try {
+                // OpenRouter API call
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        "model": "google/gemini-2.5-flash",
+                        "messages": [
+                            {"role": "user", "content": messageText}
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.choices && data.choices[0].message.content) {
+                    botDiv.innerText = data.choices[0].message.content;
+                } else {
+                    botDiv.innerText = "দুঃখিত মাহমুদউল, কোনো উত্তর পাওয়া যায়নি। একটু পরে আবার চেষ্টা করুন।";
+                }
+            } catch (error) {
+                console.error(error);
+                botDiv.innerText = "একটি সমস্যা হয়েছে। আপনার API Key বা ইন্টারনেট কানেকশন চেক করুন।";
+            }
+            
+            chat.scrollTop = chat.scrollHeight;
         }
     </script>
 </body>
-  </html>
+</html>
