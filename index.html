@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethel-AI</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #121212; color: white; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        .chat-container { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 10px 15px; border-radius: 15px; max-width: 75%; word-wrap: break-word; }
+        .user { background: #007bff; align-self: flex-end; }
+        .bot { background: #333; align-self: flex-start; }
+        .input-area { display: flex; padding: 15px; background: #1e1e1e; gap: 10px; }
+        input { flex: 1; padding: 12px; border: none; border-radius: 20px; background: #2a2a2a; color: white; outline: none; }
+        button { padding: 12px 20px; border: none; border-radius: 20px; background: #007bff; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h2 style="text-align: center; padding: 10px; margin: 0; background: #1e1e1e; border-bottom: 1px solid #333;">🤖 Aethel-AI</h2>
+    
+    <div class="chat-container" id="chat">
+        <div class="message bot">হ্যালো মাহমুদউল! আমি Aethel-AI। আজ আপনাকে কীভাবে সাহায্য করতে পারি?</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="যেকোনো প্রশ্ন এখানে লিখুন...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const chat = document.getElementById('chat');
+            if (!input.value.trim()) return;
+
+            // User Message
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user';
+            userDiv.innerText = input.value;
+            chat.appendChild(userDiv);
+            
+            const userText = input.value;
+            input.value = '';
+            chat.scrollTop = chat.scrollHeight;
+
+            // Bot Thinking Message
+            const botDiv = document.createElement('div');
+            botDiv.className = 'message bot';
+            botDiv.innerText = 'ভাবছি...';
+            chat.appendChild(botDiv);
+            chat.scrollTop = chat.scrollHeight;
+
+            setTimeout(() => {
+                botDiv.innerText = "আপনার প্রশ্নের উত্তর খোঁজা হচ্ছে। (পরের ধাপে আপনার এপিআই কি যুক্ত হলে এটি সরাসরি উত্তর দেওয়া শুরু করবে!)";
+                chat.scrollTop = chat.scrollHeight;
+            }, 1000);
+        }
+    </script>
+</body>
+  </html>
